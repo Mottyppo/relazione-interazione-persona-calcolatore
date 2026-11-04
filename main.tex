@@ -1,0 +1,27 @@
+% !TEX root = main.tex
+% !TEX program = pdflatex
+\documentclass[12pt,a4paper]{report}
+\input{preamble}
+
+\begin{document}
+
+% Frontespizio
+\pagenumbering{gobble}
+\include{title}
+
+% Sommario
+\pagenumbering{roman}
+\include{abstract}
+\tableofcontents
+
+% Capitoli
+\clearpage
+\pagenumbering{arabic}
+\includechapter{01-capitolo}
+\includechapter{02-capitolo}
+\includechapter{03-capitolo}
+\includechapter{04-capitolo}
+\includechapter{05-capitolo}
+\includechapter{06-capitolo}
+
+\end{document}

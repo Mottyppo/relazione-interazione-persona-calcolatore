@@ -1,0 +1,73 @@
+% !TEX root = main.tex
+
+% Lingua e font.
+\usepackage[english,italian]{babel}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% Impaginazione.
+\usepackage[
+    top=3cm,
+    bottom=3.5cm,
+    left=2.5cm,
+    right=2.5cm
+]{geometry}
+\setlength{\parindent}{0pt}
+\linespread{1.25}
+
+% Numero di pagina centrato nel margine inferiore.
+\AtBeginDocument{%
+    \setlength{\footskip}{\dimexpr
+        (\paperheight-1in-\voffset-\topmargin-\headheight-\headsep-\textheight)/2\relax}%
+}
+\makeatletter
+\renewcommand{\ps@plain}{%
+    \let\@mkboth\@gobbletwo
+    \let\@oddhead\@empty
+    \let\@evenhead\@empty
+    \def\@oddfoot{\reset@font\hfil
+        \raisebox{\dimexpr(\depth-\height)/2\relax}{\thepage}%
+        \hfil}%
+    \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{plain}
+\usepackage[nopatch=footnote]{microtype}
+
+% Immagini, frontespizio e colori.
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\definecolor{uniBlu}{RGB}{72,88,148}
+\definecolor{lightgray}{gray}{0.45}
+\definecolor{hrefblue}{RGB}{0,0,238}
+
+% Matematica e tabelle.
+\usepackage{amsmath,amssymb}
+\usepackage{array,multirow,tabularx,colortbl,booktabs,float}
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{12pt}
+\rowcolors{2}{gray!5}{white}
+\usepackage[
+    font={small,sf},
+    labelfont={bf,color=lightgray},
+    textfont={color=lightgray}
+]{caption}
+
+% Collegamenti e metadati PDF.
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linktoc=all,
+    linkcolor=black,
+    urlcolor=hrefblue,
+    citecolor=black,
+    bookmarksopen=true,
+    pdfauthor={Matteo Mottinelli, Riccardo Marini}
+}
+
+% Macro per includere i capitoli.
+\newcommand{\includechapter}[1]{\include{chapters/#1}}

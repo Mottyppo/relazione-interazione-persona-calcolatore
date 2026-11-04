@@ -1,0 +1,48 @@
+% !TEX root = main.tex
+
+% Misure e layout.
+\newlength{\LeftBandW}
+\setlength{\LeftBandW}{25mm}
+\newlength{\ContentLeftMargin}
+\setlength{\ContentLeftMargin}{12mm}
+\newlength{\TopOffset}
+\setlength{\TopOffset}{36mm}
+\newlength{\ContentWidth}
+\setlength{\ContentWidth}{\dimexpr\paperwidth - \LeftBandW - 2\ContentLeftMargin\relax}
+
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture,overlay]
+        \fill[uniBlu]
+            (current page.north west) rectangle ++(\LeftBandW,-\paperheight);
+    \end{tikzpicture}
+    \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north west,text width=\ContentWidth]
+            at ($(current page.north west)+(\LeftBandW+\ContentLeftMargin,-\TopOffset)$) {
+            \centering
+            % Logo.
+            \includegraphics[width=0.2\paperwidth]{unibs.png}\par
+            \vspace{18mm}
+
+            % TODO: Sostituire il titolo dell'elaborato.
+            {\color{uniBlu}\bfseries\fontsize{34}{38}\selectfont
+                \setlength{\spaceskip}{5pt plus 1pt minus 1pt}%
+                Titolo dell'elaborato\par}
+            \vspace{6mm}
+
+            {\Large
+                % TODO: Lorem Ipsum here
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.\par}
+            \vspace{18mm}
+
+            {\bfseries\fontsize{26}{30}\selectfont Relazione di progetto\par}
+            \vspace{4mm}
+
+            {\itshape
+                % TODO: Lorem Ipsum here
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.\par}
+            \vspace{6mm}
+
+            {\itshape Dipartimento di ingegneria dell'informazione\par}
+        };
+    \end{tikzpicture}
+\end{titlepage}
