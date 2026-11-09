@@ -13,7 +13,7 @@ Descrizione qui
 
 <!-- TODO: matricola di the true-->
 
-**Autori:** Matteo Mottinelli (matricola 745550) e Riccardo Marini (matricola NNNNNN)
+**Autori:** Matteo Mottinelli (matricola 745550) e Riccardo Marini (matricola 746230)
 **Docente:** Daniela Fogli
 **Anno accademico:** 2026/2027
 
