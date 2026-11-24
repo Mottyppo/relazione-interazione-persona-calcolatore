@@ -1,48 +1,53 @@
 % !TEX root = main.tex
 
-% Misure e layout.
-\newlength{\LeftBandW}
-\setlength{\LeftBandW}{25mm}
-\newlength{\ContentLeftMargin}
-\setlength{\ContentLeftMargin}{12mm}
-\newlength{\TopOffset}
-\setlength{\TopOffset}{36mm}
-\newlength{\ContentWidth}
-\setlength{\ContentWidth}{\dimexpr\paperwidth - \LeftBandW - 2\ContentLeftMargin\relax}
-
 \begin{titlepage}
-    \begin{tikzpicture}[remember picture,overlay]
-        \fill[uniBlu]
-            (current page.north west) rectangle ++(\LeftBandW,-\paperheight);
-    \end{tikzpicture}
-    \begin{tikzpicture}[remember picture,overlay]
-        \node[anchor=north west,text width=\ContentWidth]
-            at ($(current page.north west)+(\LeftBandW+\ContentLeftMargin,-\TopOffset)$) {
-            \centering
-            % Logo.
-            \includegraphics[width=0.2\paperwidth]{unibs.png}\par
-            \vspace{18mm}
+    \sffamily
+    \raggedright
+    \color{black!88}
 
-            % TODO: Sostituire il titolo dell'elaborato.
-            {\color{uniBlu}\bfseries\fontsize{34}{38}\selectfont
-                \setlength{\spaceskip}{5pt plus 1pt minus 1pt}%
-                Titolo dell'elaborato\par}
-            \vspace{6mm}
+    % Testata istituzionale.
+    \begin{minipage}[c]{0.34\textwidth}
+        \includegraphics[width=49mm]{unibs.png}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.62\textwidth}
+        \raggedleft
+        \small Dipartimento di ingegneria dell'informazione\par
+        \vspace{1mm}
+        \normalsize\bfseries Corso di Interazione Persona-Calcolatore\par
+    \end{minipage}\par
+    \vspace{6mm}
+    {\color{uniBlu!32}\rule{\textwidth}{0.6pt}\par}
+    \vspace{23mm}
 
-            {\Large
-                % TODO: Lorem Ipsum here
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.\par}
-            \vspace{18mm}
+    % Titolo su due livelli per dare risalto al tema del progetto.
+    {\small\bfseries\color{uniBlu!85!black}\textls[100]{RELAZIONE DI PROGETTO}\par}
+    \vspace{6mm}
+    {\linespread{1}\fontsize{27}{33}\selectfont
+        \reporttitleintro{\\}\par}
+    \vspace{3mm}
+    {\bfseries\color{uniBlu!75!black}\linespread{1}\fontsize{41}{45}\selectfont
+        \reporttitlefocus{\\}\par}
 
-            {\bfseries\fontsize{26}{30}\selectfont Relazione di progetto\par}
-            \vspace{4mm}
-
-            {\itshape
-                % TODO: Lorem Ipsum here
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.\par}
-            \vspace{6mm}
-
-            {\itshape Dipartimento di ingegneria dell'informazione\par}
-        };
-    \end{tikzpicture}
+    \vfill
+    % Dati accademici su due colonne.
+    {\color{uniBlu!32}\rule{\textwidth}{0.6pt}\par}
+    \vspace{7mm}
+    \begin{minipage}[t]{0.55\textwidth}
+        {\small\bfseries\color{uniBlu!85!black}\textls[80]{AUTORI}\par}
+        \vspace{2mm}
+        {\large Matteo Mottinelli\par}
+        {\small\color{black!68}Matricola 745550\par}
+        \vspace{3mm}
+        {\large Riccardo Marini\par}
+        {\small\color{black!68}Matricola 746230\par}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.38\textwidth}
+        {\small\bfseries\color{uniBlu!85!black}\textls[80]{DOCENTE}\par}
+        \vspace{2mm}
+        {\large Daniela Fogli\par}
+        \vspace{5mm}
+        {\small\bfseries\color{uniBlu!85!black}\textls[80]{ANNO ACCADEMICO}\par}
+        \vspace{2mm}
+        {\large 2026/2027\par}
+    \end{minipage}\par
 \end{titlepage}
