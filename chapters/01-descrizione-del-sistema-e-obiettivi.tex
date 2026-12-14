@@ -1,45 +1,457 @@
 % !TEX root = ../main.tex
 
+% Inserisce uno screenshot dell'applicazione con larghezza piena e altezza
+% limitata, così le pagine lunghe restano leggibili. Argomenti: file, didascalia, etichetta.
+\providecommand{\screenshot}[3]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{cap1/#1}
+        \caption{#2}
+        \label{fig:#3}
+    \end{figure}%
+}
+% Variante con larghezza esplicita, per le pagine strette (accesso e registrazione).
+\providecommand{\screenshotw}[4]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=#1,height=0.55\textheight,keepaspectratio]{cap1/#2}
+        \caption{#3}
+        \label{fig:#4}
+    \end{figure}%
+}
+
 \chapter{Descrizione del sistema e obiettivi}
 
-% TODO: Presentare l’applicazione, il problema di coordinamento che affronta e il percorso di
-% valutazione, riprogettazione e confronto tra versioni.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+L'oggetto di studio di questa relazione è \textbf{Coordinamento Esami}, un'applicazione web
+per pianificare gli appelli d'esame di un dipartimento universitario. L'applicazione è stata
+sviluppata da uno dei due autori per il corso di Programmazione Web e consente
+all'amministratore di definire la struttura didattica (corsi di studio, insegnamenti e
+sessioni) e ai docenti di fissare gli appelli dei propri insegnamenti. Durante la
+compilazione il sistema verifica se il nuovo appello si sovrappone ad altri appelli che
+coinvolgono gli stessi studenti o la stessa aula.
+
+Il capitolo descrive l'applicazione così com'è prima di qualsiasi intervento: il contesto in
+cui si colloca, gli obiettivi del lavoro, le funzioni disponibili per ciascun ruolo e le
+schermate principali. La descrizione è volutamente neutra: i problemi di usabilità vengono
+individuati e discussi nel capitolo~3, mentre i capitoli successivi presentano la
+riprogettazione e l'esperimento di confronto tra la versione originale e quella riprogettata.
 
 \section{Contesto del coordinamento delle date di esame}
 
-% TODO: Descrivere persone, attività, contesti e tecnologie del coordinamento (PACT). Indicare
-% quando nasce il bisogno di concordare le date e come viene gestito oggi.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+In un corso di laurea ogni insegnamento deve offrire uno o più appelli in ciascuna sessione
+d'esame. Le date sono scelte dai singoli docenti, ma riguardano studenti che nello stesso
+periodo devono sostenere esami di insegnamenti diversi dello stesso anno. Se due appelli
+dello stesso corso e dello stesso anno cadono nella stessa fascia oraria, uno studente in pari
+con gli esami è costretto a rinunciare a uno dei due. Allo stesso modo, due appelli fissati
+nella stessa aula e nello stesso orario rendono impossibile lo svolgimento di uno di essi.
+
+Senza uno strumento condiviso, il coordinamento avviene per lo più tramite scambi di email,
+fogli di calcolo o calendari compilati a mano, e le sovrapposizioni emergono solo quando le date
+sono già state comunicate. L'applicazione nasce per spostare questo controllo al momento in
+cui il docente sceglie la data. Seguendo lo schema PACT, il contesto si può riassumere come
+segue.
+
+\begin{itemize}
+    \item \textbf{Persone}: l'amministratore didattico, che prepara la struttura e le
+          scadenze, e i docenti, che pianificano gli appelli dei propri insegnamenti. Gli
+          studenti beneficiano del coordinamento, ma non usano l'applicazione. I profili degli
+          utenti sono descritti nel capitolo~2.
+    \item \textbf{Attività}: preparare corsi, insegnamenti e sessioni; fissare, modificare o
+          eliminare un appello; consultare il calendario della sessione; individuare e risolvere
+          i conflitti; monitorare gli insegnamenti ancora privi di appello.
+    \item \textbf{Contesti}: un'attività d'ufficio svolta in periodi precisi dell'anno, entro
+          le finestre di inserimento stabilite dall'amministratore e con scadenze ravvicinate.
+    \item \textbf{Tecnologie}: un'applicazione web consultata da computer tramite browser, con
+          accesso autenticato e funzioni differenziate per ruolo.
+\end{itemize}
 
 \section{Obiettivi e perimetro}
 
-% TODO: Esplicitare gli obiettivi di usabilità, i ruoli e i flussi esaminati. Identificare la
-% versione di partenza e le parti escluse dal lavoro.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo, sed fringilla mauris sit amet nibh.
+Il lavoro si propone di valutare l'usabilità dell'applicazione con le tecniche viste a lezione,
+di riprogettarne l'interfaccia sulla base dei problemi individuati e di verificare con un
+esperimento controllato se la nuova versione migliora l'efficacia, l'efficienza e la
+soddisfazione degli utenti nei compiti principali.
+
+La versione di partenza è quella presente nel repository del progetto al momento dell'inizio
+del lavoro (commit \texttt{c189570}); tutte le schermate di questo capitolo si riferiscono a
+essa. L'analisi riguarda entrambi i ruoli operativi e si concentra su due flussi:
+\begin{itemize}
+    \item la preparazione di una sessione da parte dell'amministratore, con la definizione
+          delle finestre di inserimento e la configurazione dei conflitti;
+    \item la pianificazione di un appello da parte del docente, dalla compilazione del modulo
+          alla gestione di un eventuale conflitto, insieme alla consultazione del calendario.
+\end{itemize}
+
+Restano fuori dal perimetro le funzioni di account fornite dal framework (autenticazione a due
+fattori, gestione delle sessioni del browser, eliminazione dell'account), che vengono solo
+mostrate per completezza. L'applicazione non prevede inoltre un pannello per assegnare i ruoli
+agli utenti: i ruoli degli account di prova sono creati direttamente nel database.
 
 \section{Applicazione attuale}
 
-% TODO: Spiegare lo scopo del sistema, le funzioni esistenti e le modalità di accesso per i ruoli
-% effettivamente previsti.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+L'applicazione centralizza la struttura didattica e gli appelli di un dipartimento e rende
+visibili, già durante la compilazione, le sovrapposizioni tra appelli. È realizzata con il
+framework Laravel e pagine generate lato server; il controllo dei conflitti durante la
+compilazione avviene tramite richieste AJAX.
 
-\subsection{Schermate e navigazione}
+Due appelli sono in \textbf{conflitto} quando cadono nella stessa data, le loro fasce orarie si
+sovrappongono e si verifica almeno una di queste condizioni:
+\begin{itemize}
+    \item \textbf{conflitto studenti}: gli insegnamenti appartengono allo stesso corso di studio
+          e allo stesso anno di frequenza;
+    \item \textbf{conflitto aula}: i due appelli occupano la stessa aula.
+\end{itemize}
+L'amministratore stabilisce se un conflitto \emph{blocca} il salvataggio oppure se l'appello
+viene salvato con un \emph{avviso}.
 
-% TODO: Mostrare schermate selezionate della versione attuale. Spiegare come si passa tra le viste e
-% dove si trovano le informazioni e le azioni principali.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+\subsection{Ruoli e funzioni}
 
-\subsection{Flussi di coordinamento}
+L'applicazione prevede due ruoli, \textbf{amministratore} e \textbf{docente}. Un visitatore non
+autenticato vede soltanto la pagina iniziale e le pagine di accesso. La
+tabella~\ref{tab:cap1-operazioni} riassume le operazioni consentite a ciascun ruolo.
 
-% TODO: Descrivere la consultazione del calendario per sessione e la creazione o modifica
-% degli appelli degli insegnamenti assegnati al docente. Indicare quando interviene
-% il controllo dei conflitti e che cosa succede al salvataggio.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}XX}
+        \toprule
+        \textbf{Operazione}             & \textbf{Amministratore}       & \textbf{Docente}                                                          \\
+        \midrule
+        Gestire corsi e insegnamenti    & Sì                            & No                                                                        \\
+        Assegnare i docenti titolari    & Sì                            & No                                                                        \\
+        Gestire sessioni e finestre     & Sì                            & No                                                                        \\
+        Importare la struttura da CSV   & Sì                            & No                                                                        \\
+        Configurare i conflitti         & Sì                            & No                                                                        \\
+        Creare, modificare ed eliminare appelli & Su tutti gli insegnamenti, anche a finestra chiusa & Solo sui propri insegnamenti e con finestra di inserimento aperta \\
+        Consultare l'elenco degli appelli & Tutti                       & Solo quelli dei propri insegnamenti                                       \\
+        Consultare il calendario        & Tutti i dettagli              & Dettagli dei propri appelli; per gli altri solo data, corso, anno e fascia \\
+        Gestire il proprio account      & Sì                            & Sì                                                                        \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Operazioni consentite a ciascun ruolo}
+    \label{tab:cap1-operazioni}
+\end{table}
+
+Un docente opera sugli insegnamenti di cui è titolare, anche quando li condivide con un
+collega; se viene rimosso da un insegnamento, perde l'accesso ai relativi appelli, che restano
+comunque nel sistema.
+
+\section{Descrizione delle pagine}
+
+Nelle sezioni seguenti sono presentate le schermate principali dell'applicazione, per
+illustrarne l'aspetto grafico, la navigazione e il comportamento nei casi più significativi.
+Le schermate sono state acquisite con i dati di esempio forniti dall'applicazione, con gli
+account \texttt{admin@esami.test} (amministratore) e \texttt{docente1@esami.test} (docente),
+in una finestra del browser larga 1440 pixel. Le pagine strutturalmente identiche a quelle
+mostrate, come i moduli di modifica di corsi e sessioni, non sono riportate.
+
+\subsection{Pagina iniziale}
+
+La pagina iniziale (figura~\ref{fig:cap1-landing}) è l'unica accessibile senza autenticazione.
+Nella parte superiore presenta il nome dell'applicazione, uno slogan che ne riassume lo scopo
+e il pulsante \emph{Accedi}, ripetuto anche nella barra in alto. Sotto, un riquadro mostra un
+esempio di calendario con un appello in conflitto. La seconda parte della pagina, intitolata
+«Dalla pianificazione al calendario», descrive in tre schede le funzioni principali:
+pianificare gli appelli, verificare i conflitti e consultare il calendario. Per un utente che
+ha già effettuato l'accesso, l'indirizzo della pagina iniziale apre direttamente la dashboard.
+
+\screenshot{01-landing}{Pagina iniziale per un visitatore non autenticato}{cap1-landing}
+
+\subsection{Accesso, registrazione e recupero della password}
+
+La pagina di accesso (figura~\ref{fig:cap1-login}) chiede email e password e offre l'opzione
+\emph{Ricordami}, il collegamento \emph{Password dimenticata?} e un collegamento per tornare
+alla pagina iniziale. Un'icona a forma di occhio permette di mostrare la password digitata.
+Se le credenziali sono errate, la pagina mostra in alto il riepilogo «Controlla i dati
+inseriti» e ripete il messaggio sotto il campo email, senza indicare quale dei due dati sia
+sbagliato. Dopo l'accesso l'utente arriva alla dashboard.
+
+\screenshotw{0.5\textwidth}{02-login-errore}{Pagina di accesso dopo l'inserimento di credenziali errate}{cap1-login}
+
+La registrazione (figura~\ref{fig:cap1-registrazione}) richiede nome, email, password e
+conferma della password. Gli errori di validazione sono elencati in alto e ripetuti sotto i
+singoli campi, mentre i valori corretti restano compilati. Un account appena registrato non
+riceve alcun ruolo: può accedere al proprio profilo e alla dashboard, ma non alle pagine degli
+appelli finché un amministratore non gli assegna il ruolo nel database.
+
+\screenshotw{0.5\textwidth}{03-registrazione-errori}{Modulo di registrazione con errori di validazione}{cap1-registrazione}
+
+Dal collegamento \emph{Password dimenticata?} si raggiunge la pagina di recupero
+(figura~\ref{fig:cap1-recupero}), dove l'utente inserisce la propria email per ricevere un
+collegamento con cui scegliere una nuova password.
+
+\screenshotw{0.5\textwidth}{04-recupero-password}{Pagina di recupero della password}{cap1-recupero}
+
+\subsection{Barra di navigazione}
+
+Tutte le pagine operative condividono la stessa barra di navigazione, il cui contenuto dipende
+dal ruolo (figura~\ref{fig:cap1-navbar}). All'amministratore mostra le voci \emph{Dashboard},
+\emph{Struttura didattica}, \emph{Importa CSV}, \emph{Configurazione}, \emph{Appelli} e
+\emph{Calendario}; al docente solo \emph{Dashboard}, \emph{I miei appelli} e
+\emph{Calendario}. La voce della pagina corrente è evidenziata in arancione. A destra, il nome
+dell'utente apre un menu con il collegamento al profilo e il comando di uscita. Sotto la barra,
+un percorso di navigazione (\emph{breadcrumb}) indica la posizione della pagina, per esempio
+\emph{Home / Struttura didattica / Insegnamenti}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{cap1/05a-navbar-admin}\\[2mm]
+    \includegraphics[width=\textwidth]{cap1/05b-navbar-docente}
+    \caption{Barra di navigazione dell'amministratore (sopra) e del docente (sotto)}
+    \label{fig:cap1-navbar}
+\end{figure}
+
+\subsection{Dashboard}
+
+La dashboard è la prima pagina dopo l'accesso e cambia in base al ruolo.
+
+Per l'amministratore (figura~\ref{fig:cap1-dashboard-admin}) la pagina si apre con quattro
+contatori colorati: corsi di studio, insegnamenti, sessioni e appelli. Seguono tre riquadri:
+\begin{itemize}
+    \item \emph{Monitoraggio scadenze}: elenca, per ogni sessione con finestra di inserimento
+          in scadenza (entro sette giorni) o già chiusa, gli insegnamenti ancora privi di
+          appello e il docente responsabile;
+    \item \emph{Conflitti rilevati}: una tabella degli appelli in conflitto, ciascuno con il
+          pulsante \emph{Risolvi} che apre il modulo di modifica;
+    \item \emph{Prossimi appelli}: gli appelli imminenti, con l'etichetta rossa
+          \emph{conflitto} sulle righe interessate.
+\end{itemize}
+
+\screenshot{06a-dashboard-admin}{Dashboard dell'amministratore}{cap1-dashboard-admin}
+
+Per il docente (figura~\ref{fig:cap1-dashboard-docente}) la dashboard mostra un messaggio di
+benvenuto, il riquadro \emph{Insegnamenti da pianificare} con gli insegnamenti propri ancora
+senza appello e la scadenza della finestra, accompagnati dal collegamento \emph{crea appello},
+e due elenchi affiancati: \emph{I miei insegnamenti}, con l'anno di frequenza, e
+\emph{I miei prossimi appelli}, con la data e l'eventuale segnalazione di conflitto.
+
+\screenshot{06b-dashboard-docente}{Dashboard del docente}{cap1-dashboard-docente}
+
+\subsection{Struttura didattica}
+
+La voce \emph{Struttura didattica}, riservata all'amministratore, apre una pagina di riepilogo
+(figura~\ref{fig:cap1-struttura}) con quattro schede: corsi di studio, insegnamenti e sessioni,
+ciascuna con il numero di elementi registrati e il pulsante \emph{Gestisci}, e la scheda
+\emph{Conflitti}, che riporta la modalità in uso e il pulsante \emph{Configura}.
+
+\screenshot{07-struttura-didattica}{Pagina di riepilogo della struttura didattica}{cap1-struttura}
+
+L'elenco dei corsi di studio (figura~\ref{fig:cap1-corsi}) è una tabella con il nome del corso,
+il numero di insegnamenti e i pulsanti \emph{Modifica} ed \emph{Elimina}; il pulsante
+\emph{Nuovo corso} in alto a destra apre il modulo di inserimento, che contiene il solo campo
+del nome. Poiché le eliminazioni sono a cascata, la richiesta di conferma
+(figura~\ref{fig:cap1-corsi-elimina}) indica quanti insegnamenti e appelli verranno eliminati
+insieme al corso.
+
+\screenshot{08a-corsi-elenco}{Elenco dei corsi di studio}{cap1-corsi}
+
+\screenshot{08b-corsi-conferma-eliminazione}{Richiesta di conferma prima dell'eliminazione di un corso}{cap1-corsi-elimina}
+
+L'elenco degli insegnamenti (figura~\ref{fig:cap1-insegnamenti}) raggruppa le righe per corso di
+studio e mostra per ciascun insegnamento l'anno di frequenza e i docenti titolari. In alto si
+trovano tre filtri: corso di studio, anno e ricerca per nome. I filtri si applicano appena
+cambiano, senza un pulsante di conferma, e il pulsante con la «×» li azzera. Il modulo di un
+insegnamento (figura~\ref{fig:cap1-insegnamento-form}) contiene il nome, l'anno di frequenza,
+il corso di studio e una lista a selezione multipla dei docenti titolari; un testo di aiuto
+ricorda di tenere premuto Ctrl (Cmd su Mac) per selezionarne più di uno.
+
+\screenshot{09a-insegnamenti-filtri}{Elenco degli insegnamenti filtrato per corso e anno}{cap1-insegnamenti}
+
+\screenshot{09b-insegnamento-form}{Modulo di modifica di un insegnamento}{cap1-insegnamento-form}
+
+\subsection{Sessioni e finestre di inserimento}
+
+L'elenco delle sessioni d'esame (figura~\ref{fig:cap1-sessioni}) riporta per ciascuna il nome,
+il periodo, il numero di finestre di inserimento e di appelli, con i pulsanti \emph{Dettagli},
+\emph{Modifica} ed \emph{Elimina}. Il modulo di una nuova sessione
+(figura~\ref{fig:cap1-sessione-form}) chiede il nome e le date di inizio e di fine; i testi di
+aiuto sotto le date indicano che la sessione deve iniziare da domani in poi e durare almeno una
+settimana.
+
+\screenshot{10a-sessioni-elenco}{Elenco delle sessioni d'esame}{cap1-sessioni}
+
+\screenshot{10b-sessione-form}{Modulo di creazione di una sessione}{cap1-sessione-form}
+
+La pagina di dettaglio di una sessione (figura~\ref{fig:cap1-sessione-dettaglio}) mostra il
+periodo della sessione, la tabella delle finestre di inserimento, cioè i periodi in cui i
+docenti possono creare, modificare ed eliminare appelli, e un modulo per aggiungerne una nuova.
+Un testo di aiuto spiega che una finestra può aprirsi prima dell'inizio della sessione ma deve
+chiudersi entro la sua fine. Le finestre si possono aggiungere o eliminare, ma non modificare.
+All'apertura della pagina il campo \emph{Al} risulta già segnalato in rosso con il messaggio
+\emph{Compila il campo «Al».}, prima che l'utente abbia interagito con il modulo.
+
+\screenshot{10c-sessione-dettaglio-finestre}{Dettaglio di una sessione con le finestre di inserimento}{cap1-sessione-dettaglio}
+
+\subsection{Importazione da CSV}
+
+La pagina \emph{Importa CSV} (figura~\ref{fig:cap1-import}) permette all'amministratore di
+caricare in un'unica operazione corsi, insegnamenti e titolarità. A sinistra si trova il campo
+per scegliere il file e il pulsante \emph{Importa}; a destra la descrizione del formato
+richiesto, con le colonne \texttt{corso}, \texttt{insegnamento}, \texttt{anno\_frequenza} e,
+facoltativa, \texttt{docenti}, e il collegamento per scaricare un file di esempio. Se una riga
+contiene errori, l'importazione non viene eseguita e la pagina elenca le righe da correggere
+con il relativo problema (figura~\ref{fig:cap1-import-errore}).
+
+\screenshot{11a-import-csv}{Pagina di importazione della struttura didattica da CSV}{cap1-import}
+
+\screenshot{11b-import-csv-errore}{Esito di un'importazione con una riga non valida}{cap1-import-errore}
+
+\subsection{Configurazione dei conflitti}
+
+La pagina \emph{Configurazione} (figura~\ref{fig:cap1-configurazione}) richiama la regola dei
+conflitti e permette di scegliere tra le modalità \emph{Blocco}, che impedisce il salvataggio di
+un appello in conflitto, e \emph{Avviso}, che lo consente segnalando il conflitto. Nella stessa
+pagina si imposta il numero di giorni di anticipo ammessi per i \emph{preappelli}, cioè gli
+appelli fissati prima dell'inizio della sessione (14 giorni per impostazione predefinita, da 0
+a 60).
+
+\screenshot{12-configurazione}{Configurazione della gestione dei conflitti e dei preappelli}{cap1-configurazione}
+
+\subsection{Elenco degli appelli}
+
+L'elenco degli appelli si chiama \emph{I miei appelli} per il docente, che vede solo gli appelli
+dei propri insegnamenti (figura~\ref{fig:cap1-appelli-docente}), e \emph{Tutti gli appelli} per
+l'amministratore, che dispone anche della colonna del docente. Ogni riga riporta data, orario,
+insegnamento, anno, sessione e aula, con i pulsanti \emph{Modifica} ed \emph{Elimina}. Le righe
+in conflitto sono evidenziate in rosso con l'etichetta \emph{conflitto}. In alto, i pulsanti
+\emph{Tutti} e \emph{Solo conflitti}, quest'ultimo con il numero dei conflitti, permettono di
+isolare gli appelli da sistemare (figura~\ref{fig:cap1-appelli-conflitti}).
+
+\screenshot{13a-appelli-docente}{Elenco degli appelli del docente}{cap1-appelli-docente}
+
+\screenshot{13b-appelli-solo-conflitti}{Elenco degli appelli dell'amministratore con il filtro «Solo conflitti»}{cap1-appelli-conflitti}
+
+\subsection{Creazione e modifica di un appello}
+
+Il pulsante \emph{Nuovo appello} apre il modulo di figura~\ref{fig:cap1-appello-vuoto}, lo stesso
+usato per la modifica. I campi sono l'insegnamento, scelto tra quelli assegnati al docente, la
+sessione, tra quelle con finestra di inserimento aperta, la data, l'ora di inizio e di fine,
+l'aula e le note, queste ultime facoltative. I testi di aiuto ricordano che sono ammessi
+preappelli entro il margine configurato e che l'orario consentito va dalle 08:00 alle 18:00.
+Come nel dettaglio della sessione, all'apertura del modulo vuoto il campo \emph{Ora di fine} è
+già segnalato con il messaggio \emph{Compila il campo «Ora di fine».}
+
+\screenshot{14a-appello-form-vuoto}{Modulo di creazione di un appello all'apertura}{cap1-appello-vuoto}
+
+Mentre il docente compila data, orari e aula, il sistema interroga il server e mostra sotto i
+campi l'esito della verifica. Se non ci sono sovrapposizioni compare il messaggio verde
+«Nessun conflitto rilevato» (figura~\ref{fig:cap1-appello-ok}); in caso contrario un riquadro
+giallo elenca gli appelli in conflitto con anno, fascia oraria e motivo, \emph{stessa aula}
+oppure \emph{stesso corso e anno} (figura~\ref{fig:cap1-appello-conflitto}). Per gli appelli di
+altri docenti il docente non vede insegnamento, autore e aula. La stessa area segnala le date
+non ammesse, come un giorno festivo, un fine settimana o una data esterna alla sessione
+(figura~\ref{fig:cap1-appello-data}).
+
+\screenshot{14b-appello-anteprima-ok}{Verifica dei conflitti con esito positivo}{cap1-appello-ok}
+
+\screenshot{14c-appello-conflitto}{Verifica dei conflitti con sovrapposizioni rilevate}{cap1-appello-conflitto}
+
+\screenshot{14d-appello-data-non-valida}{Segnalazione di una data festiva}{cap1-appello-data}
+
+Alla pressione di \emph{Salva} il server ripete tutti i controlli. In modalità \emph{Blocco} un
+appello in conflitto non viene salvato: la pagina torna al modulo con un riquadro rosso
+«Si sono verificati alcuni errori» che descrive il conflitto e conserva i dati inseriti
+(figura~\ref{fig:cap1-salvataggio-bloccato}). In modalità \emph{Avviso} l'appello viene salvato e
+l'utente torna all'elenco, dove compaiono il messaggio verde «Appello creato» e un avviso giallo
+che descrive il conflitto (figura~\ref{fig:cap1-salvato-avviso}).
+
+\screenshot{15a-salvataggio-bloccato}{Salvataggio rifiutato in modalità «Blocco»}{cap1-salvataggio-bloccato}
+
+\screenshot{15b-salvato-con-avviso}{Appello salvato in modalità «Avviso» con la segnalazione del conflitto}{cap1-salvato-avviso}
+
+\subsection{Calendario degli appelli}
+
+Il calendario raccoglie gli appelli della sessione scelta dal menu in alto, di default la più
+recente, raggruppati per giorno. Per ogni appello riporta orario, anno, corso, insegnamento,
+docente e aula; le etichette \emph{conflitto} e \emph{preappello} segnalano gli appelli in
+conflitto, anche con appelli di altre sessioni, e quelli fissati prima dell'inizio della
+sessione. La visibilità dipende dal ruolo. Il docente (figura~\ref{fig:cap1-calendario-docente})
+vede tutti i dettagli dei propri appelli, contrassegnati dall'etichetta \emph{tuo}, mentre per
+quelli altrui vede solo orario, anno e corso, con la dicitura \emph{Occupato} al posto
+dell'insegnamento; una nota sopra la tabella spiega questa limitazione. L'amministratore
+(figura~\ref{fig:cap1-calendario-admin}) vede invece tutti i dettagli.
+
+\screenshot{16a-calendario-docente}{Calendario della sessione visto dal docente}{cap1-calendario-docente}
+
+\screenshot{16b-calendario-admin}{Calendario della sessione visto dall'amministratore}{cap1-calendario-admin}
+
+\subsection{Profilo utente}
+
+Dal menu con il nome dell'utente si raggiunge la pagina del profilo
+(figura~\ref{fig:cap1-profilo}), comune ai due ruoli. La pagina, fornita dal framework, è
+divisa in sezioni con titolo e descrizione a sinistra e modulo a destra: informazioni del
+profilo (nome ed email), modifica della password, autenticazione a due fattori, sessioni
+attive sugli altri browser ed eliminazione dell'account.
+
+\screenshot{17-profilo}{Pagina del profilo utente}{cap1-profilo}
+
+\section{Flussi di coordinamento}
+
+Le pagine descritte si combinano in due flussi principali, che saranno ripresi nella
+valutazione e nell'esperimento con gli utenti.
+
+\paragraph{Preparazione della sessione (amministratore).}
+\begin{enumerate}
+    \item L'amministratore crea corsi e insegnamenti, a mano o importandoli da CSV
+          (figure~\ref{fig:cap1-corsi}, \ref{fig:cap1-insegnamento-form} e~\ref{fig:cap1-import}),
+          e assegna a ciascun insegnamento i docenti titolari.
+    \item Crea la sessione indicandone il periodo (figura~\ref{fig:cap1-sessione-form}).
+    \item Dal dettaglio della sessione aggiunge una o più finestre di inserimento
+          (figura~\ref{fig:cap1-sessione-dettaglio}).
+    \item Sceglie la modalità di gestione dei conflitti e il margine dei preappelli
+          (figura~\ref{fig:cap1-configurazione}).
+    \item Durante la finestra segue dalla dashboard gli insegnamenti ancora privi di appello e
+          i conflitti, che può aprire con \emph{Risolvi} (figura~\ref{fig:cap1-dashboard-admin}).
+\end{enumerate}
+
+\paragraph{Pianificazione di un appello (docente).}
+\begin{enumerate}
+    \item Il docente vede nella dashboard gli insegnamenti da pianificare e la scadenza della
+          finestra (figura~\ref{fig:cap1-dashboard-docente}).
+    \item Può consultare il calendario della sessione per individuare i giorni liberi
+          (figura~\ref{fig:cap1-calendario-docente}).
+    \item Apre \emph{Nuovo appello} da \emph{I miei appelli} o dal collegamento
+          \emph{crea appello} e compila il modulo (figura~\ref{fig:cap1-appello-vuoto}).
+    \item Durante la compilazione legge l'esito della verifica dei conflitti
+          (figure~\ref{fig:cap1-appello-ok} e~\ref{fig:cap1-appello-conflitto}) e, se
+          necessario, cambia data, orario o aula.
+    \item Salva l'appello: in modalità \emph{Blocco} il salvataggio riesce solo senza
+          conflitti; in modalità \emph{Avviso} riesce comunque e il conflitto resta segnalato
+          nell'elenco, nella dashboard e nel calendario (figure~\ref{fig:cap1-salvataggio-bloccato}
+          e~\ref{fig:cap1-salvato-avviso}).
+\end{enumerate}
 
 \section{Vincoli della pianificazione}
 
-% TODO: Indicare le regole organizzative verificate, come scadenze o sovrapposizioni. Distinguere i
-% controlli applicati dal sistema dalle decisioni lasciate alle persone.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+Oltre ai conflitti, l'applicazione applica alcune regole organizzative alla pianificazione. Le
+regole sono sempre verificate dal server; alcune sono anticipate nel browser, in modo che
+l'utente le veda prima di salvare. La tabella~\ref{tab:cap1-vincoli} distingue i controlli
+applicati dal sistema dalle decisioni lasciate alle persone.
 
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}X>{\raggedright\arraybackslash}p{3.4cm}}
+        \toprule
+        \textbf{Regola} & \textbf{Comportamento del sistema} & \textbf{Dove è verificata} \\
+        \midrule
+        Giorno dell'appello & Solo dal lunedì al venerdì, esclusi i giorni festivi italiani e le date passate & Browser e server \\
+        Orario dell'appello & Tra le 08:00 e le 18:00, con fine successiva all'inizio & Browser e server \\
+        Data nella sessione & Entro il periodo della sessione, o fino al margine dei preappelli prima dell'inizio & Anteprima e server \\
+        Finestra di inserimento & Il docente opera solo a finestra aperta, anche nella sessione di destinazione se sposta un appello; l'amministratore non ha questo limite & Server \\
+        Durata della sessione & Inizio da domani in poi e durata minima di sette giorni & Browser e server \\
+        Finestre e sessione & La finestra deve chiudersi entro la fine della sessione & Server \\
+        Conflitti & Bloccano il salvataggio o producono un avviso, secondo la configurazione & Anteprima e server \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Vincoli applicati alla pianificazione degli appelli}
+    \label{tab:cap1-vincoli}
+\end{table}
+
+Restano invece alle persone le scelte che il sistema non può valutare: quale data proporre tra
+quelle ammesse, se accettare un conflitto quando la modalità \emph{Avviso} lo consente, come
+fissare le finestre di inserimento e quale margine concedere ai preappelli. L'applicazione non
+gestisce inoltre la capienza delle aule, che sono indicate come testo libero, né le iscrizioni
+degli studenti agli appelli.
